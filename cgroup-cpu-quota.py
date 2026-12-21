@@ -9,8 +9,15 @@ if sys.argv[1:] in (["-h"], ["--help"]):
     print('Example: python3 cgroup-cpu-quota.py 150000 100000')
     sys.exit(0)
 
-quota,period = sys.argv[1:] or sys.stdin.read().split()
-if int(period)<=0:
+fields = sys.argv[1:] or sys.stdin.read().split()
+if len(fields) != 2:
+    sys.exit('Expected quota and period in microseconds')
+quota, period = fields
+if not period.isascii() or not period.isdecimal():
+    sys.exit('Expected a decimal period')
+if quota != 'max' and not (quota.isascii() and quota.isdecimal()):
+    sys.exit('Expected max or a decimal quota')
+if int(period) <= 0:
     sys.exit('Period must be positive')
 if quota=='max':
     print('No local CPU quota')
