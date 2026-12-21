@@ -1,3 +1,4 @@
+import json
 import pathlib
 import subprocess
 import sys
@@ -45,6 +46,17 @@ class Cases(unittest.TestCase):
         self.assertTrue(result.stderr.strip())
         self.assertEqual(result.stdout.strip(), '')
         self.check([], '250000 100000', '2.5000 CPUs')
+
+    def test_json_lines(self):
+        args = ['--jsonl', 'max', '100']
+        result = subprocess.run(
+            [sys.executable, SCRIPT, *args], input='',
+            capture_output=True, text=True, timeout=5,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rows = [json.loads(line) for line in result.stdout.splitlines()]
+        expected = [{'quota_us': None, 'period_us': 100}]
+        self.assertEqual(rows, expected)
 
     def test_examples(self):
         self.check(['max', '100000'], '', 'No local CPU quota')
